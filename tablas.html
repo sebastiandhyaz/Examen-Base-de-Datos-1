@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tablas — Librería SQL</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<link href="styles.css" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg fixed-top glass-nav">
+ <div class="container">
+  <a class="navbar-brand fw-bold" href="index.html"><i class="fa-solid fa-book-open-reader me-2 text-accent"></i>LibreríaSQL</a>
+  <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav1"><span class="navbar-toggler-icon"></span></button>
+  <div class="collapse navbar-collapse" id="nav1">
+   <ul class="navbar-nav ms-auto gap-1">
+    <li class="nav-item"><a class="nav-link" href="index.html"><i class="fa-solid fa-code me-1"></i>Consultas</a></li>
+    <li class="nav-item"><a class="nav-link active" href="tablas.html"><i class="fa-solid fa-database me-1"></i>Tablas</a></li>
+   </ul>
+  </div>
+ </div>
+</nav>
+
+<section class="tables-hero">
+ <div class="container">
+  <div class="hero-icon-wrap mx-auto mb-3 anim-el"><i class="fa-solid fa-database hero-icon"></i></div>
+  <h1 class="hero-title anim-el">Explorar <span class="text-gradient">Tablas</span></h1>
+  <p class="hero-sub mx-auto anim-el">Visualiza los datos de las 10 tablas del sistema de la librería</p>
+  <div class="d-flex justify-content-center anim-el">
+   <div class="position-relative" style="width:100%;max-width:500px">
+    <i class="fa-solid fa-magnifying-glass position-absolute" style="left:16px;top:50%;transform:translateY(-50%);color:#555"></i>
+    <input type="text" class="search-box" id="search" placeholder="Buscar en los datos..." style="padding-left:44px" oninput="filterData()">
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="pb-5">
+ <div class="container">
+  <div class="table-selector anim-el" id="chips"></div>
+  <div id="table-view" class="anim-el"></div>
+ </div>
+</section>
+
+<footer class="text-center py-4 border-top border-secondary border-opacity-25">
+ <p class="text-muted small"><i class="fa-solid fa-book-open me-1"></i>Sistema de Base de Datos para Librería</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+<script>
+const DB={
+autores:{icon:'fa-feather',cols:['id_autor','nombre','apellido','nacionalidad','fecha_nacimiento','biografia'],pk:'id_autor',rows:[
+[1,'Gabriel','García Márquez','Colombiana','1927-03-06','Premio Nobel de Literatura 1982, máximo exponente del realismo mágico.'],
+[2,'Isabel','Allende','Chilena','1942-08-02','Autora de novelas como La casa de los espíritus.'],
+[3,'Mario','Vargas Llosa','Peruana','1936-03-28','Premio Nobel de Literatura 2010, novelista y ensayista.'],
+[4,'Jorge Luis','Borges','Argentina','1899-08-24','Maestro del cuento fantástico y la literatura universal.'],
+[5,'Carlos','Fuentes','Mexicana','1928-11-11','Novelista clave del boom latinoamericano.'],
+[6,'Pablo','Neruda','Chilena','1904-07-12','Premio Nobel de Literatura 1971, poeta universal.'],
+[7,'Julio','Cortázar','Argentina','1914-08-26','Autor de Rayuela, maestro del relato corto.'],
+[8,'Laura','Esquivel','Mexicana','1950-09-30','Autora de Como agua para chocolate.']]},
+editoriales:{icon:'fa-building',cols:['id_editorial','nombre','pais','direccion','telefono','email'],pk:'id_editorial',rows:[
+[1,'Editorial Planeta','España','Av. Diagonal 662, Barcelona','+34 932 280 800','contacto@planeta.es'],
+[2,'Alfaguara','España','Calle Torrelaguna 60, Madrid','+34 913 446 000','info@alfaguara.com'],
+[3,'Fondo de Cultura Económica','México','Carretera Picacho 227, CDMX','+52 55 5449 1800','contacto@fce.com.mx'],
+[4,'Editorial Sudamericana','Argentina','Humberto Primo 555, Buenos Aires','+54 11 5235 4400','info@sudamericana.com.ar'],
+[5,'Seix Barral','España','Av. Diagonal 662, Barcelona','+34 932 280 850','contacto@seixbarral.es'],
+[6,'Anagrama','España','Pedró de la Creu 58, Barcelona','+34 932 037 652','info@anagrama-ed.es']]},
+categorias:{icon:'fa-tags',cols:['id_categoria','nombre','descripcion'],pk:'id_categoria',rows:[
+[1,'Novela','Obras de ficción narrativa extensa.'],
+[2,'Cuento','Colecciones de relatos cortos.'],
+[3,'Poesía','Obras líricas y poemarios.'],
+[4,'Ensayo','Textos de análisis y reflexión.'],
+[5,'Historia','Libros sobre acontecimientos históricos.'],
+[6,'Ciencia Ficción','Narrativa especulativa y futurista.'],
+[7,'Biografía','Relatos de la vida de personajes reales.']]},
+libros:{icon:'fa-book',cols:['id_libro','titulo','id_autor','id_editorial','id_categoria','isbn','precio','stock','fecha_publicacion','num_paginas'],pk:'id_libro',fk:['id_autor','id_editorial','id_categoria'],rows:[
+[1,'Cien años de soledad',1,1,1,'978-0307474728',22.50,45,'1967-06-05',471],
+[2,'El amor en los tiempos del cólera',1,2,1,'978-0307387264',19.90,30,'1985-09-05',368],
+[3,'La casa de los espíritus',2,1,1,'978-0525433477',21.00,25,'1982-01-01',433],
+[4,'La ciudad y los perros',3,5,1,'978-8432212024',18.75,20,'1963-10-01',344],
+[5,'La fiesta del chivo',3,2,1,'978-8420470580',23.40,15,'2000-03-01',518],
+[6,'Ficciones',4,4,2,'978-0802130303',15.60,35,'1944-01-01',174],
+[7,'El Aleph',4,4,2,'978-0142437889',14.80,28,'1949-01-01',146],
+[8,'La muerte de Artemio Cruz',5,3,1,'978-0374532284',17.90,18,'1962-01-01',316],
+[9,'Veinte poemas de amor',6,5,3,'978-0142437704',12.50,40,'1924-06-01',64],
+[10,'Canto general',6,3,3,'978-8437601489',16.30,22,'1950-03-01',396],
+[11,'Rayuela',7,4,1,'978-8437604572',20.10,32,'1963-06-28',600],
+[12,'Como agua para chocolate',8,1,1,'978-0385474017',16.50,27,'1989-01-01',246]]},
+clientes:{icon:'fa-users',cols:['id_cliente','nombre','apellido','email','telefono','direccion','fecha_registro'],pk:'id_cliente',rows:[
+[1,'María','López Hernández','maria.lopez@email.com','+52 55 1234 5678','Calle Reforma 120, CDMX','2023-01-15'],
+[2,'Carlos','Ramírez Torres','carlos.ramirez@email.com','+52 33 9876 5432','Av. Vallarta 800, Guadalajara','2023-03-22'],
+[3,'Ana','Martínez Ruiz','ana.martinez@email.com','+54 11 4567 8901','Av. Corrientes 1200, Buenos Aires','2023-05-10'],
+[4,'Pedro','González Silva','pedro.gonzalez@email.com','+56 2 2345 6789','Calle Providencia 350, Santiago','2023-07-08'],
+[5,'Lucía','Fernández Díaz','lucia.fernandez@email.com','+34 91 6789 0123','Gran Vía 45, Madrid','2023-09-01'],
+[6,'Roberto','Sánchez Morales','roberto.sanchez@email.com','+52 55 3456 7890','Av. Insurgentes 500, CDMX','2024-01-12'],
+[7,'Valentina','Herrera Castro','valentina.herrera@email.com','+57 1 2345 6780','Calle 72 No. 10, Bogotá','2024-02-28']]},
+empleados:{icon:'fa-id-badge',cols:['id_empleado','nombre','apellido','cargo','salario','fecha_contratacion','telefono','email'],pk:'id_empleado',rows:[
+[1,'Javier','Moreno Castillo','Gerente',3500.00,'2020-01-10','+52 55 1111 2222','javier.moreno@libreria.com'],
+[2,'Sandra','Vega Ramos','Vendedor',1800.00,'2021-06-15','+52 55 3333 4444','sandra.vega@libreria.com'],
+[3,'Diego','Paredes Lara','Vendedor',1800.00,'2022-03-01','+52 55 5555 6666','diego.paredes@libreria.com'],
+[4,'Fernanda','Ríos Aguilar','Cajero',1600.00,'2022-08-20','+52 55 7777 8888','fernanda.rios@libreria.com'],
+[5,'Andrés','Delgado Peña','Almacenista',1500.00,'2023-02-14','+52 55 9999 0000','andres.delgado@libreria.com'],
+[6,'Camila','Núñez Ortega','Vendedor',1850.00,'2023-11-01','+52 55 1212 3434','camila.nunez@libreria.com']]},
+ventas:{icon:'fa-receipt',cols:['id_venta','id_cliente','id_empleado','fecha_venta','metodo_pago','total'],pk:'id_venta',fk:['id_cliente','id_empleado'],rows:[
+[1,1,2,'2024-01-10 10:30','Tarjeta',51.50],
+[2,2,3,'2024-01-15 14:20','Efectivo',22.50],
+[3,3,2,'2024-02-05 11:00','Transferencia',65.30],
+[4,4,6,'2024-02-20 16:45','Tarjeta',33.50],
+[5,5,3,'2024-03-12 09:15','Efectivo',20.10],
+[6,1,2,'2024-04-01 12:00','Tarjeta',39.70],
+[7,6,6,'2024-04-18 17:30','Efectivo',15.60],
+[8,7,3,'2024-05-02 10:00','Transferencia',41.25],
+[9,2,2,'2024-05-20 15:40','Tarjeta',54.30],
+[10,3,6,'2024-06-10 13:10','Efectivo',23.40]]},
+detalles_venta:{icon:'fa-list-ol',cols:['id_detalle','id_venta','id_libro','cantidad','precio_unitario','subtotal'],pk:'id_detalle',fk:['id_venta','id_libro'],rows:[
+[1,1,1,1,22.50,22.50],[2,1,9,1,12.50,12.50],[3,1,12,1,16.50,16.50],
+[4,2,1,1,22.50,22.50],[5,3,11,1,20.10,20.10],[6,3,6,1,15.60,15.60],
+[7,3,7,2,14.80,29.60],[8,4,3,1,21.00,21.00],[9,4,9,1,12.50,12.50],
+[10,5,11,1,20.10,20.10],[11,6,5,1,23.40,23.40],[12,6,10,1,16.30,16.30],
+[13,7,6,1,15.60,15.60],[14,8,4,1,18.75,18.75],[15,8,1,1,22.50,22.50],
+[16,9,2,1,19.90,19.90],[17,9,8,1,17.90,17.90],[18,9,12,1,16.50,16.50],
+[19,10,5,1,23.40,23.40]]},
+proveedores:{icon:'fa-truck',cols:['id_proveedor','nombre_empresa','contacto','telefono','email','pais'],pk:'id_proveedor',rows:[
+[1,'Distribuidora Iberoamericana','Luis Mendoza','+52 55 4500 1234','ventas@distibero.com','México'],
+[2,'Libros del Sur S.A.','Carolina Pérez','+54 11 5600 7890','pedidos@librosdelsur.ar','Argentina'],
+[3,'Comercial Literaria Andina','Jorge Huamán','+51 1 3200 4567','ventas@litandina.pe','Perú'],
+[4,'Editorial Distribuciones España','Marta García','+34 91 7800 1234','info@distespana.es','España'],
+[5,'Red de Libros Centroamérica','Oscar Reyes','+502 2300 5678','contacto@redlibros.gt','Guatemala']]},
+pedidos_proveedor:{icon:'fa-boxes-stacked',cols:['id_pedido','id_proveedor','id_libro','cantidad','fecha_pedido','fecha_entrega','estado','costo_total'],pk:'id_pedido',fk:['id_proveedor','id_libro'],rows:[
+[1,1,1,50,'2024-01-05','2024-01-20','Entregado',625.00],
+[2,1,2,30,'2024-01-05','2024-01-22','Entregado',390.00],
+[3,2,11,40,'2024-02-10','2024-02-28','Entregado',520.00],
+[4,3,4,25,'2024-03-01','2024-03-18','Entregado',312.50],
+[5,4,9,60,'2024-03-15','2024-04-01','Entregado',450.00],
+[6,4,5,20,'2024-04-10',null,'Enviado',312.00],
+[7,5,3,30,'2024-05-01',null,'Pendiente',420.00],
+[8,2,6,35,'2024-05-15',null,'Pendiente',364.00],
+[9,1,12,25,'2024-06-01',null,'Pendiente',275.00]]}
+};
+
+let currentTable='autores';
+
+function init(){
+ const chips=document.getElementById('chips');
+ Object.keys(DB).forEach((k,i)=>{
+  const t=DB[k];
+  const btn=document.createElement('button');
+  btn.className='table-chip'+(i===0?' active':'');
+  btn.dataset.table=k;
+  btn.innerHTML=`<i class="fa-solid ${t.icon}"></i>${k.replace(/_/g,' ')}`;
+  btn.onclick=()=>selectTable(k);
+  chips.appendChild(btn);
+ });
+ renderTable('autores');
+}
+
+function selectTable(name){
+ currentTable=name;
+ document.querySelectorAll('.table-chip').forEach(c=>c.classList.remove('active'));
+ document.querySelector(`.table-chip[data-table="${name}"]`).classList.add('active');
+ document.getElementById('search').value='';
+ renderTable(name);
+}
+
+function renderTable(name,filter=''){
+ const t=DB[name];
+ const fkCols=t.fk||[];
+ const view=document.getElementById('table-view');
+ let filtered=t.rows;
+ if(filter){
+  const f=filter.toLowerCase();
+  filtered=t.rows.filter(r=>r.some(c=>String(c).toLowerCase().includes(f)));
+ }
+ let html=`<div class="data-card"><div class="data-card-header"><h3><i class="fa-solid ${t.icon} me-2 text-accent"></i>${name.replace(/_/g,' ')}</h3><span class="badge-count"><i class="fa-solid fa-rows me-1"></i>${filtered.length} registro${filtered.length!==1?'s':''}</span></div>`;
+ if(filtered.length===0){
+  html+=`<div class="no-results"><i class="fa-solid fa-magnifying-glass me-2"></i>No se encontraron resultados</div>`;
+ } else {
+  html+='<div style="overflow-x:auto"><table class="data-table"><thead><tr>';
+  t.cols.forEach(c=>{
+   let cls='';
+   if(c===t.pk) cls=' style="color:var(--gold)"';
+   else if(fkCols.includes(c)) cls=' style="color:var(--acc2)"';
+   html+=`<th${cls}>${c===t.pk?'<i class="fa-solid fa-key me-1" style="font-size:.65rem"></i>':''}${fkCols.includes(c)?'<i class="fa-solid fa-link me-1" style="font-size:.6rem"></i>':''}${c}</th>`;
+  });
+  html+='</tr></thead><tbody>';
+  filtered.forEach(r=>{
+   html+='<tr>';
+   r.forEach((v,ci)=>{
+    let cls='';
+    if(t.cols[ci]===t.pk) cls=' class="pk"';
+    else if(fkCols.includes(t.cols[ci])) cls=' class="fk"';
+    const val=v===null?'<span style="color:#555;font-style:italic">NULL</span>':v;
+    const isBio=t.cols[ci]==='biografia'||t.cols[ci]==='descripcion'||t.cols[ci]==='direccion';
+    html+=`<td${cls}${isBio?' class="text-truncate-cell" title="'+v+'"':''}>${val}</td>`;
+   });
+   html+='</tr>';
+  });
+  html+='</tbody></table></div>';
+ }
+ html+='</div>';
+ view.innerHTML=html;
+ anime({targets:'.data-card',opacity:[0,1],translateY:[20,0],duration:450,easing:'easeOutCubic'});
+}
+
+function filterData(){
+ const q=document.getElementById('search').value;
+ renderTable(currentTable,q);
+}
+
+init();
+anime({targets:'.anim-el',opacity:[0,1],translateY:[30,0],delay:anime.stagger(80,{start:150}),duration:600,easing:'easeOutCubic'});
+</script>
+</body>
+</html>

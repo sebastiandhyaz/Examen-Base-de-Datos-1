@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Librería SQL — Sistema de Base de Datos</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<link href="styles.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar navbar-expand-lg fixed-top glass-nav">
+ <div class="container">
+  <a class="navbar-brand fw-bold" href="index.html"><i class="fa-solid fa-book-open-reader me-2 text-accent"></i>LibreríaSQL</a>
+  <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav1"><span class="navbar-toggler-icon"></span></button>
+  <div class="collapse navbar-collapse" id="nav1">
+   <ul class="navbar-nav ms-auto gap-1">
+    <li class="nav-item"><a class="nav-link active" href="index.html"><i class="fa-solid fa-code me-1"></i>Consultas</a></li>
+    <li class="nav-item"><a class="nav-link" href="tablas.html"><i class="fa-solid fa-database me-1"></i>Tablas</a></li>
+   </ul>
+  </div>
+ </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-section text-center">
+ <div class="container">
+  <div class="hero-icon-wrap anim-el"><i class="fa-solid fa-book-bookmark hero-icon"></i></div>
+  <h1 class="hero-title anim-el">Sistema de Base de Datos<br><span class="text-gradient">Librería</span></h1>
+  <p class="hero-sub anim-el">Diseño completo de base de datos relacional con esquema normalizado,<br>datos realistas y 48 consultas SQL en 4 niveles de dificultad.</p>
+  <div class="d-flex justify-content-center gap-3 flex-wrap anim-el">
+   <span class="badge-pill"><i class="fa-solid fa-server me-1"></i>MySQL / MariaDB</span>
+   <span class="badge-pill"><i class="fa-solid fa-graduation-cap me-1"></i>Examen BD</span>
+   <span class="badge-pill"><i class="fa-solid fa-check-double me-1"></i>SQL Estándar</span>
+  </div>
+ </div>
+</section>
+
+<!-- STATS -->
+<section class="py-5">
+ <div class="container">
+  <div class="row g-3 justify-content-center">
+   <div class="col-6 col-md-3"><div class="stat-card anim-el"><i class="fa-solid fa-table stat-icon"></i><div class="stat-num">10</div><div class="stat-lbl">Tablas</div></div></div>
+   <div class="col-6 col-md-3"><div class="stat-card anim-el"><i class="fa-solid fa-terminal stat-icon"></i><div class="stat-num">48</div><div class="stat-lbl">Consultas SQL</div></div></div>
+   <div class="col-6 col-md-3"><div class="stat-card anim-el"><i class="fa-solid fa-layer-group stat-icon"></i><div class="stat-num">4</div><div class="stat-lbl">Niveles</div></div></div>
+   <div class="col-6 col-md-3"><div class="stat-card anim-el"><i class="fa-solid fa-rows stat-icon"></i><div class="stat-num">89</div><div class="stat-lbl">Registros</div></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- QUICK LINK TO TABLES -->
+<section class="pb-5">
+ <div class="container text-center">
+  <a href="tablas.html" class="btn-tables anim-el"><i class="fa-solid fa-database me-2"></i>Ver las 10 Tablas con Datos<i class="fa-solid fa-arrow-right ms-2"></i></a>
+ </div>
+</section>
+
+<!-- QUERIES -->
+<section class="py-5" id="queries-section">
+ <div class="container">
+  <h2 class="section-title text-center anim-el"><i class="fa-solid fa-code me-2 text-accent"></i>48 Consultas SQL Resueltas</h2>
+  <p class="text-center text-muted mb-4 anim-el">Organizadas en 4 niveles de dificultad progresiva</p>
+  <div class="d-flex justify-content-center gap-2 flex-wrap mb-3" id="tabs">
+   <button class="tab-btn active" data-level="a" onclick="showLevel('a',this)"><i class="fa-solid fa-seedling me-1"></i>Nivel A — Básicas</button>
+   <button class="tab-btn" data-level="b" onclick="showLevel('b',this)"><i class="fa-solid fa-arrows-split-up-and-left me-1"></i>Nivel B — Intermedias</button>
+   <button class="tab-btn" data-level="c" onclick="showLevel('c',this)"><i class="fa-solid fa-diagram-project me-1"></i>Nivel C — Avanzadas</button>
+   <button class="tab-btn" data-level="d" onclick="showLevel('d',this)"><i class="fa-solid fa-rocket me-1"></i>Nivel D — Complejas</button>
+  </div>
+  <p class="text-center text-muted small mb-4" id="level-desc"></p>
+  <div id="qgrid"></div>
+ </div>
+</section>
+
+<footer class="text-center py-4 border-top border-secondary border-opacity-25">
+ <p class="text-muted small mb-1"><i class="fa-solid fa-book-open me-1"></i>Sistema de Base de Datos para Librería — Examen BD 2024</p>
+ <p class="text-muted small">10 tablas &bull; 48 consultas &bull; MySQL/MariaDB</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+<script src="queries.js"></script>
+<script>
+const descs={a:'SELECT, WHERE, ORDER BY, LIMIT, BETWEEN, CONCAT',b:'INNER JOIN, LEFT JOIN, GROUP BY, HAVING, SUM, AVG, COUNT',c:'Subconsultas, EXISTS, NOT EXISTS, IN, NOT IN, correlacionadas',d:'Múltiples JOINs, CREATE VIEW, ROW_NUMBER, UNION ALL, reportes'};
+const labels={a:'A',b:'B',c:'C',d:'D'};
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function hlSQL(raw){
+ let s=esc(raw),parts=[];
+ s=s.replace(/--(.*)/g,(_,c)=>{let i=parts.length;parts.push(`<span class="hl-cm">--${c}</span>`);return `__P${i}__`});
+ s=s.replace(/'([^']*)'/g,(_,c)=>{let i=parts.length;parts.push(`<span class="hl-st">'${c}'</span>`);return `__P${i}__`});
+ const kw=['SELECT','FROM','WHERE','ORDER BY','GROUP BY','HAVING','LIMIT','INSERT INTO','VALUES','CREATE','OR REPLACE','VIEW','TABLE','DROP','DATABASE','USE','AS','ON','AND','OR','NOT','IN','EXISTS','BETWEEN','LIKE','IS','NULL','DEFAULT','INNER JOIN','LEFT JOIN','RIGHT JOIN','JOIN','UNION ALL','UNION','DISTINCT','DESC','ASC','PARTITION BY','OVER','SET','INTO','CASE','WHEN','THEN','ELSE','END','PRIMARY KEY','FOREIGN KEY','REFERENCES','UNIQUE','AUTO_INCREMENT'];
+ kw.sort((a,b)=>b.length-a.length);
+ for(const k of kw){const re=new RegExp(`\\b${k.replace(/ /g,'\\s+')}\\b`,'gi');s=s.replace(re,m=>`<span class="hl-kw">${m.toUpperCase()}</span>`)}
+ const fns=['COUNT','SUM','AVG','MIN','MAX','ROUND','CONCAT','COALESCE','DATE_FORMAT','YEAR','MONTH','FORMAT','CAST','ROW_NUMBER','IFNULL'];
+ for(const f of fns){const re=new RegExp(`\\b(${f})(\\s*\\()`,'gi');s=s.replace(re,(_,fn,p)=>`<span class="hl-fn">${fn.toUpperCase()}</span>${p}`)}
+ s=s.replace(/\b(\d+\.?\d*)\b/g,'<span class="hl-nu">$1</span>');
+ for(let i=0;i<parts.length;i++)s=s.replace(`__P${i}__`,parts[i]);
+ return s;
+}
+function showLevel(lv,btn){
+ document.querySelectorAll('.tab-btn').forEach(t=>t.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ document.getElementById('level-desc').textContent=descs[lv]||'';
+ const grid=document.getElementById('qgrid');grid.innerHTML='';
+ Q[lv].forEach((q,i)=>{
+  const n=labels[lv]+(i+1);
+  const card=document.createElement('div');card.className='qcard';
+  card.innerHTML=`<div class="qcard-head"><span class="qnum">${n}</span><span class="qtitle">${q.t}</span><button class="copy-btn" onclick="copySQL(this)" data-sql="${btoa(unescape(encodeURIComponent(q.s)))}"><i class="fa-regular fa-copy me-1"></i>Copiar</button></div><pre><code>${hlSQL(q.s)}</code></pre><div class="qresult"><i class="fa-solid fa-arrow-right me-2 text-accent"></i>${q.r}</div>`;
+  grid.appendChild(card);
+ });
+ anime({targets:'.qcard',opacity:[0,1],translateY:[24,0],delay:anime.stagger(50),duration:500,easing:'easeOutCubic'});
+}
+function copySQL(btn){
+ const sql=decodeURIComponent(escape(atob(btn.dataset.sql)));
+ navigator.clipboard.writeText(sql).then(()=>{btn.innerHTML='<i class="fa-solid fa-check me-1"></i>Copiado';btn.classList.add('copied');setTimeout(()=>{btn.innerHTML='<i class="fa-regular fa-copy me-1"></i>Copiar';btn.classList.remove('copied')},1500)});
+}
+showLevel('a',document.querySelector('.tab-btn[data-level="a"]'));
+// Animate hero
+anime({targets:'.anim-el',opacity:[0,1],translateY:[30,0],delay:anime.stagger(100,{start:200}),duration:700,easing:'easeOutCubic'});
+</script>
+</body>
+</html>
